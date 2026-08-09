@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKHIL DJ — AUTO MODE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Bebas+Neue&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1a1a;--surface:#111;--surface2:#222;--surface3:#2a2a2a;
+  --green:#00e64d;--orange:#ff6600;--cyan:#00ccff;--yellow:#ffcc00;
+  --red:#ff3333;--text:#ddd;--muted:#666;--border:#333;--wfbg:#0d0d0d;
+  --gold:#ffb300;--auto:#bf5fff;
+}
+body{background:#111;color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px;}
+.app{background:var(--bg);border-radius:8px;overflow:hidden;border:1px solid #000;user-select:none;width:100%;max-width:1100px;}
+
+/* AUTO MODE BANNER */
+.auto-banner{background:linear-gradient(90deg,#1a0033,#2d0059,#1a0033);border-bottom:2px solid var(--auto);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.auto-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--auto);text-shadow:0 0 18px rgba(191,95,255,0.5);}
+.auto-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.auto-toggle{background:var(--auto);border:none;border-radius:4px;color:#fff;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;padding:5px 16px;transition:all 0.2s;}
+.auto-toggle:hover{opacity:0.85;}
+.auto-toggle.off{background:#333;color:var(--muted);border:1px solid var(--border);}
+.auto-stat{font-size:10px;color:var(--auto);letter-spacing:1px;font-family:'Share Tech Mono',monospace;}
+.auto-stat span{color:#fff;}
+.skip-all-btn{background:transparent;border:1px solid var(--orange);border-radius:3px;color:var(--orange);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:11px;padding:3px 10px;transition:all 0.15s;}
+.skip-all-btn:hover{background:rgba(255,102,0,0.12);}
+.crossfade-time-wrap{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);}
+.crossfade-time-wrap input{width:60px;accent-color:var(--auto);}
+
+/* TOP BAR */
+.topbar{background:linear-gradient(90deg,#0a0a0a 0%,#111 40%,#0a0a0a 100%);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gold)}
+.tb-logo{display:flex;align-items:center;gap:10px}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:5px;color:var(--gold);line-height:1;text-shadow:0 0 18px rgba(255,179,0,0.4)}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-top:-2px}
+.logo-badge{background:var(--auto);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;padding:2px 7px;border-radius:3px}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-clock{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--gold)}
+.vu-meter{display:flex;gap:1px;align-items:flex-end}
+.vu-bar{width:4px;background:var(--green);border-radius:1px;transition:height 0.05s}
+.tb-status{font-size:10px;letter-spacing:2px;color:var(--muted)}
+
+/* NOW PLAYING BAR */
+.now-playing-bar{background:#0a0a0a;border-bottom:1px solid #222;padding:6px 16px;display:flex;align-items:center;gap:16px;}
+.np-label{font-size:9px;color:var(--muted);letter-spacing:2px;white-space:nowrap;}
+.np-deck{display:flex;align-items:center;gap:8px;flex:1;}
+.np-badge{width:18px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.np-badge.a{background:var(--green);color:#000;}
+.np-badge.b{background:var(--orange);color:#000;}
+.np-track{font-size:12px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.np-next{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.np-next-name{color:var(--auto);font-weight:600;}
+.cf-progress{flex:1;max-width:200px;height:4px;background:#222;border-radius:2px;overflow:hidden;}
+.cf-progress-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--auto),var(--orange));width:50%;transition:width 0.3s;}
+
+/* DECKS */
+.decks-container{display:grid;grid-template-columns:1fr 160px 1fr;gap:0;border-bottom:1px solid #000}
+.deck-strip{padding:6px 8px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.track-info-row{display:flex;align-items:center;gap:8px}
+.deck-num{width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.deck-a .deck-num{background:var(--green);color:#000}
+.deck-b .deck-num{background:var(--orange);color:#000}
+.track-meta{flex:1;min-width:0}
+.track-title{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-artist{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpm-block{text-align:right}
+.bpm-val{font-family:'Share Tech Mono',monospace;font-size:20px;color:#fff;line-height:1}
+.bpm-lbl{font-size:8px;color:var(--muted);letter-spacing:1px}
+.time-row{display:flex;align-items:center;justify-content:space-between}
+.time-display{font-family:'Share Tech Mono',monospace;font-size:22px;line-height:1}
+.deck-a .time-display{color:var(--green)}
+.deck-b .time-display{color:var(--orange)}
+.time-remaining{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted)}
+.wf-overview{height:28px;background:var(--wfbg);border-radius:3px;position:relative;cursor:pointer;overflow:hidden}
+.wf-overview canvas{width:100%;height:100%;display:block}
+.wf-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
+.deck-a .wf-playhead{background:var(--green)}
+.deck-b .wf-playhead{background:var(--orange)}
+.wf-zoom{height:44px;background:var(--wfbg);border-radius:3px;position:relative;overflow:hidden;cursor:pointer}
+.wf-zoom canvas{width:100%;height:100%;display:block}
+.wf-zoom-line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;pointer-events:none;transform:translateX(-50%)}
+.deck-a .wf-zoom-line{background:var(--green)}
+.deck-b .wf-zoom-line{background:var(--orange)}
+.seek-row{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--muted)}
+.seek-row input[type=range]{flex:1;accent-color:var(--green);cursor:pointer;height:12px}
+.deck-b .seek-row input[type=range]{accent-color:var(--orange)}
+.jump-row{display:flex;gap:3px;flex-wrap:wrap}
+.j-btn{background:var(--surface3);border:1px solid var(--border);border-radius:3px;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;padding:3px 5px;transition:all 0.1s;flex:1;text-align:center}
+.j-btn:hover{color:var(--text);border-color:#555}
+.j-btn.back{color:var(--cyan)}
+.j-btn.fwd{color:var(--yellow)}
+.transport-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.t-btn{background:var(--surface3);border:1px solid var(--border);border-radius:4px;color:var(--text);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;padding:4px 7px;transition:all 0.12s;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.t-btn:hover{background:#333;border-color:#555}
+.t-btn.active{border-color:var(--gold);color:var(--gold)}
+.play-btn{background:var(--green)!important;color:#000!important;border-color:var(--green)!important;padding:5px 12px!important;font-size:13px!important}
+.play-btn:hover{opacity:0.85!important}
+.deck-b .play-btn{background:var(--orange)!important;border-color:var(--orange)!important}
+.stop-btn{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+/* SKIP button styled with purple auto color */
+.skip-btn{border-color:var(--auto)!important;color:var(--auto)!important;}
+.skip-btn:hover{background:rgba(191,95,255,0.12)!important;}
+.sync-row{display:flex;gap:4px;align-items:center}
+.sync-btn{background:var(--surface3);border:2px solid var(--border);border-radius:4px;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;padding:4px 9px;transition:all 0.12s;letter-spacing:1px}
+.sync-btn:hover{border-color:#555;color:var(--text)}
+.sync-btn.active{border-color:var(--gold);color:var(--gold)}
+.loop-bar{display:flex;align-items:center;gap:3px;flex:1}
+.loop-nav{background:var(--surface3);border:1px solid var(--border);border-radius:3px;color:var(--text);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:11px;padding:2px 6px;transition:all 0.1s}
+.loop-nav:hover{background:#333}
+.loop-size{background:var(--surface2);border:1px solid var(--border);border-radius:3px;font-family:'Share Tech Mono',monospace;font-size:13px;color:#fff;padding:2px 8px;min-width:28px;text-align:center}
+.loop-btn{background:var(--surface3);border:1px solid var(--border);border-radius:3px;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;padding:2px 7px;transition:all 0.1s;letter-spacing:0.5px}
+.loop-btn:hover{color:var(--text)}
+.loop-btn.active{background:rgba(255,179,0,0.12);border-color:var(--gold);color:var(--gold)}
+.hotcue-row{display:flex;gap:3px}
+.hc{flex:1;border-radius:3px;border:1px solid var(--border);background:var(--surface3);color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;padding:4px 2px;text-align:center;transition:all 0.12s}
+.hc.set{color:#fff}
+.hc.set.c0{background:#1a4aff;border-color:#4466ff}
+.hc.set.c1{background:#cc2200;border-color:#ff4422}
+.hc.set.c2{background:#007700;border-color:#00aa00}
+.hc.set.c3{background:#884400;border-color:#cc6600}
+.pitch-row{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.pitch-row input[type=range]{flex:1;accent-color:#888;cursor:pointer}
+.pitch-readout{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text);width:38px;text-align:right}
+
+/* MIXER */
+.mixer-center{background:#0d0d0d;border-left:1px solid #000;border-right:1px solid #000;display:flex;flex-direction:column;align-items:center;padding:8px 6px;gap:8px;width:160px}
+.mx-label{font-size:8px;color:var(--muted);letter-spacing:2px}
+.eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.eq-knob-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.eq-knob{width:28px;height:28px;border-radius:50%;background:var(--surface3);border:2px solid var(--border);cursor:pointer;position:relative}
+.eq-dot{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:2px;height:6px;background:var(--gold);border-radius:1px;transform-origin:1px calc(100% + 9px)}
+.eq-lbl{font-size:8px;color:var(--muted);letter-spacing:1px}
+.vol-pair{display:flex;gap:10px;align-items:flex-end;justify-content:center}
+.vol-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.vol-lbl{font-size:9px;color:var(--muted)}
+input.vol{writing-mode:vertical-lr;direction:rtl;height:60px;accent-color:var(--gold);cursor:pointer}
+.cf-wrap{width:100%;display:flex;flex-direction:column;gap:2px}
+.cf-labs{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+input.cf{width:100%;accent-color:var(--gold);cursor:pointer}
+
+/* FULL WAVEFORM */
+.full-wf-section{border-top:1px solid #000;background:#0a0a0a;padding:0}
+.full-wf-row{height:48px;position:relative;overflow:hidden;cursor:pointer;border-bottom:1px solid #111}
+.full-wf-row canvas{width:100%;height:100%;display:block}
+.full-wf-line{position:absolute;top:0;bottom:0;width:2px;pointer-events:none}
+.wf-bar-row{display:flex;justify-content:space-between;padding:1px 8px;background:#080808}
+
+/* PLAYLIST */
+.playlist-section{border-top:1px solid #000}
+.pl-toolbar{background:#111;padding:5px 8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--gold);flex-wrap:wrap}
+.pl-tab{background:transparent;border:1px solid transparent;border-radius:3px;color:var(--muted);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:11px;padding:3px 10px;transition:all 0.1s}
+.pl-tab.active{border-color:var(--border);color:var(--text);background:var(--surface3)}
+.analyze-btn{background:var(--surface3);border:1px solid var(--border);border-radius:3px;color:var(--text);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:10px;padding:3px 8px;margin-left:auto}
+.search-box{background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:11px;padding:3px 8px;outline:none;width:130px}
+.search-box:focus{border-color:var(--gold)}
+.upload-files-btn{background:var(--gold);border:none;border-radius:3px;color:#000;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:1px;padding:4px 12px}
+.upload-files-btn:hover{opacity:0.88}
+.pl-header-row{display:grid;grid-template-columns:24px 1fr 80px 50px 50px 80px 80px;padding:3px 8px;background:#111;border-bottom:1px solid #000;font-size:10px;color:var(--muted);letter-spacing:0.5px;gap:4px}
+.playlist-body{max-height:280px;overflow-y:auto}
+.playlist-body::-webkit-scrollbar{width:5px}
+.playlist-body::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+.pl-row{display:grid;grid-template-columns:24px 1fr 80px 50px 50px 80px 80px;padding:7px 8px;border-bottom:1px solid #111;font-size:12px;cursor:pointer;transition:background 0.1s;gap:4px;align-items:center}
+.pl-row:hover{background:#1e1e1e}
+.pl-row.active-a{background:rgba(0,230,77,0.08);border-left:2px solid var(--green)}
+.pl-row.active-b{background:rgba(255,102,0,0.08);border-left:2px solid var(--orange)}
+.pl-row.queued-next{background:rgba(191,95,255,0.06);border-left:2px solid var(--auto)}
+.pl-row .col{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-row .col.song{color:#ddd;font-weight:600}
+.pl-row .col.artist{color:var(--muted)}
+.pl-row .col.bpm{font-family:'Share Tech Mono',monospace;color:var(--text)}
+.pl-row .col.dur{font-family:'Share Tech Mono',monospace;color:var(--muted)}
+.pl-row .col.acts{display:flex;gap:3px}
+.act-btn{background:transparent;border:1px solid var(--border);border-radius:2px;color:var(--muted);cursor:pointer;font-size:9px;padding:1px 4px;font-family:'Rajdhani',sans-serif;transition:all 0.1s}
+.act-btn:hover.to-a{color:var(--green);border-color:var(--green)}
+.act-btn:hover.to-b{color:var(--orange);border-color:var(--orange)}
+.act-btn.to-next{color:var(--auto);border-color:var(--auto)}
+.empty-pl{padding:40px 20px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:1px}
+#file-input{display:none}
+
+/* AUTO indicator pulse */
+@keyframes pulse-auto{0%,100%{opacity:1}50%{opacity:0.4}}
+.auto-live-dot{width:7px;height:7px;border-radius:50%;background:var(--auto);display:inline-block;animation:pulse-auto 1.2s infinite;}
+.auto-live-dot.off{background:var(--muted);animation:none;}
+
+/* Crossfade transition indicator */
+.cf-transition-bar{height:3px;background:linear-gradient(90deg,var(--green),var(--auto),var(--orange));width:0%;transition:width 0.3s linear;border-radius:1px;}
+.cf-transition-wrap{height:3px;background:#222;margin:0;}
+</style>
+</head>
+<body>
+<div class="app" id="djApp">
+
+  <!-- AUTO MODE BANNER -->
+  <div class="auto-banner">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="auto-live-dot off" id="autoDot"></span>
+      <span class="auto-title">AUTO DJ</span>
+    </div>
+    <div class="auto-controls">
+      <div class="crossfade-time-wrap">
+        <span>Crossfade</span>
+        <input type="range" id="cfTimeSec" min="2" max="30" value="8" title="Crossfade duration in seconds">
+        <span id="cfTimeLabel" style="color:#fff;font-size:10px;">8s</span>
+      </div>
+      <div class="crossfade-time-wrap">
+        <span>Transition at</span>
+        <input type="range" id="transitionAt" min="5" max="30" value="15" title="Seconds before end to start transition">
+        <span id="transitionAtLabel" style="color:#fff;font-size:10px;">15s</span>
+      </div>
+      <button class="skip-all-btn" onclick="skipCurrentTrack()" title="Skip the currently playing track">⏭ SKIP</button>
+      <button class="auto-toggle off" id="autoToggleBtn" onclick="toggleAutoMode()">▶ START AUTO DJ</button>
+    </div>
+  </div>
+
+  <!-- CROSSFADE TRANSITION INDICATOR -->
+  <div class="cf-transition-wrap"><div class="cf-transition-bar" id="cfTransitionBar"></div></div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="tb-logo">
+      <div>
+        <div class="logo-text">AKHIL DJ</div>
+        <div class="logo-sub">Auto Mix Studio</div>
+      </div>
+      <div class="logo-badge">AUTO</div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-clock" id="clockDisplay">00:00</div>
+      <div class="vu-meter" id="vuMeter"></div>
+      <div class="tb-status" id="globalStatus">LOAD FILES TO BEGIN</div>
+    </div>
+  </div>
+
+  <!-- NOW PLAYING BAR -->
+  <div class="now-playing-bar">
+    <div class="np-label">NOW PLAYING</div>
+    <div class="np-deck">
+      <div class="np-badge a">A</div>
+      <div class="np-track" id="npTrackA">— No track loaded —</div>
+    </div>
+    <div class="cf-progress"><div class="cf-progress-bar" id="cfProgressBar"></div></div>
+    <div class="np-deck">
+      <div class="np-badge b">B</div>
+      <div class="np-track" id="npTrackB">— No track loaded —</div>
+    </div>
+    <div class="np-next" id="npNextWrap" style="display:none;">
+      <span>NEXT →</span>
+      <span class="np-next-name" id="npNextName"></span>
+    </div>
+  </div>
+
+  <!-- DECKS + MIXER -->
+  <div class="decks-container">
+
+    <!-- DECK A -->
+    <div class="deck-strip deck-a">
+      <div class="track-info-row">
+        <div class="deck-num">A</div>
+        <div class="track-meta">
+          <div class="track-title" id="titleA">— Load a track —</div>
+          <div class="track-artist" id="artistA">no artist</div>
+        </div>
+        <div class="bpm-block">
+          <div class="bpm-val" id="bpmA">—</div>
+          <div class="bpm-lbl">BPM</div>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-display" id="timeA">0:00.0</div>
+        <div class="time-remaining" id="timeRemA">-0:00</div>
+      </div>
+      <div class="wf-overview" id="wfoA" onmousedown="seekFromOverview('A',event)">
+        <canvas id="wfoCanA"></canvas>
+        <div class="wf-playhead" id="wfphA" style="left:0%"></div>
+      </div>
+      <div class="wf-zoom" id="wfzA" onmousedown="seekFromZoom('A',event)">
+        <canvas id="wfzCanA"></canvas>
+        <div class="wf-zoom-line"></div>
+      </div>
+      <div class="seek-row">
+        <span>◀</span>
+        <input type="range" id="seekA" min="0" max="10000" value="0" oninput="onSeekSlider('A',this.value)" onmousedown="seekDrag.A=true" onmouseup="seekDrag.A=false">
+        <span>▶</span>
+      </div>
+      <div class="jump-row">
+        <button class="j-btn back" onclick="seekBy('A',-30)">«30s</button>
+        <button class="j-btn back" onclick="seekBy('A',-10)">«10s</button>
+        <button class="j-btn back" onclick="seekBy('A',-5)">«5s</button>
+        <button class="j-btn back" onclick="seekBy('A',-1)">«1s</button>
+        <button class="j-btn fwd" onclick="seekBy('A',1)">1s»</button>
+        <button class="j-btn fwd" onclick="seekBy('A',5)">5s»</button>
+        <button class="j-btn fwd" onclick="seekBy('A',10)">10s»</button>
+        <button class="j-btn fwd" onclick="seekBy('A',30)">30s»</button>
+      </div>
+      <div class="transport-row">
+        <button class="t-btn play-btn" id="playBtnA" onclick="togglePlay('A')">▶ PLAY</button>
+        <button class="t-btn stop-btn" onclick="hardStop('A')">■ STOP</button>
+        <button class="t-btn skip-btn" onclick="skipCurrentTrack()" title="Skip this track (Auto DJ will load next)">⏭ SKIP</button>
+      </div>
+      <div class="sync-row">
+        <button class="sync-btn" id="syncA" onclick="toggleSync('A')">SYNC</button>
+        <div class="loop-bar">
+          <button class="loop-nav" onclick="changeLoopSize('A',-1)">◀</button>
+          <div class="loop-size" id="loopSizeA">4</div>
+          <button class="loop-nav" onclick="changeLoopSize('A',1)">▶</button>
+          <button class="loop-btn" id="loopBtnA" onclick="toggleLoop('A')">AUTO LOOP</button>
+          <button class="loop-btn" onclick="setLoopIn('A')">IN</button>
+          <button class="loop-btn" onclick="setLoopOut('A')">OUT</button>
+        </div>
+      </div>
+      <div class="hotcue-row">
+        <button class="hc c0" id="hcA0" onclick="triggerHC('A',0)">1</button>
+        <button class="hc c1" id="hcA1" onclick="triggerHC('A',1)">2</button>
+        <button class="hc c2" id="hcA2" onclick="triggerHC('A',2)">3</button>
+        <button class="hc c3" id="hcA3" onclick="triggerHC('A',3)">4</button>
+        <button class="hc c0" id="hcA4" onclick="triggerHC('A',4)">5</button>
+        <button class="hc c1" id="hcA5" onclick="triggerHC('A',5)">6</button>
+        <button class="hc c2" id="hcA6" onclick="triggerHC('A',6)">7</button>
+        <button class="hc c3" id="hcA7" onclick="triggerHC('A',7)">8</button>
+      </div>
+      <div class="pitch-row">
+        <span>PITCH</span>
+        <input type="range" id="pitchA" min="-8" max="8" value="0" step="0.05" oninput="setPitch('A',this.value)">
+        <div class="pitch-readout" id="pitchReadA">0.00st</div>
+      </div>
+    </div>
+
+    <!-- MIXER -->
+    <div class="mixer-center">
+      <div class="mx-label">MIXER</div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:3px">
+        <div style="font-size:8px;color:var(--muted);letter-spacing:1px">EQ A</div>
+        <div class="eq-grid">
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="A" data-eq="hi" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdHiA"></div></div><div class="eq-lbl">HI</div></div>
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="A" data-eq="mid" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdMidA"></div></div><div class="eq-lbl">MID</div></div>
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="A" data-eq="lo" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdLoA"></div></div><div class="eq-lbl">LOW</div></div>
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="A" data-eq="gain" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdGainA"></div></div><div class="eq-lbl">GAIN</div></div>
+        </div>
+      </div>
+      <div class="vol-pair">
+        <div class="vol-col"><input class="vol" type="range" id="volA" min="0" max="100" value="80" oninput="setVol('A',this.value)"><div class="vol-lbl">A</div></div>
+        <div class="vol-col"><input class="vol" type="range" id="volB" min="0" max="100" value="80" oninput="setVol('B',this.value)"><div class="vol-lbl">B</div></div>
+      </div>
+      <div class="cf-wrap">
+        <div class="cf-labs"><span style="color:var(--green)">A</span><span style="color:var(--orange)">B</span></div>
+        <input class="cf" type="range" id="crossfader" min="0" max="100" value="50" oninput="setCrossfade(this.value)">
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:3px">
+        <div style="font-size:8px;color:var(--muted);letter-spacing:1px">EQ B</div>
+        <div class="eq-grid">
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="B" data-eq="hi" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdHiB"></div></div><div class="eq-lbl">HI</div></div>
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="B" data-eq="mid" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdMidB"></div></div><div class="eq-lbl">MID</div></div>
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="B" data-eq="lo" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdLoB"></div></div><div class="eq-lbl">LOW</div></div>
+          <div class="eq-knob-wrap"><div class="eq-knob" data-deck="B" data-eq="gain" onmousedown="startKnob(this,event)"><div class="eq-dot" id="kdGainB"></div></div><div class="eq-lbl">GAIN</div></div>
+        </div>
+      </div>
+      <button class="t-btn" style="width:100%;justify-content:center;font-size:10px" onclick="masterSync()">⚡ MASTER SYNC</button>
+      <div style="font-size:8px;color:var(--auto);text-align:center;letter-spacing:1px;padding:2px 0;" id="autoModeLabel">AUTO DJ OFF</div>
+    </div>
+
+    <!-- DECK B -->
+    <div class="deck-strip deck-b">
+      <div class="track-info-row">
+        <div class="deck-num" style="background:var(--orange)">B</div>
+        <div class="track-meta">
+          <div class="track-title" id="titleB">— Load a track —</div>
+          <div class="track-artist" id="artistB">no artist</div>
+        </div>
+        <div class="bpm-block">
+          <div class="bpm-val" id="bpmB">—</div>
+          <div class="bpm-lbl">BPM</div>
+        </div>
+      </div>
+      <div class="time-row">
+        <div class="time-display" id="timeB">0:00.0</div>
+        <div class="time-remaining" id="timeRemB">-0:00</div>
+      </div>
+      <div class="wf-overview" id="wfoB" onmousedown="seekFromOverview('B',event)">
+        <canvas id="wfoCanB"></canvas>
+        <div class="wf-playhead" id="wfphB" style="left:0%"></div>
+      </div>
+      <div class="wf-zoom" id="wfzB" onmousedown="seekFromZoom('B',event)">
+        <canvas id="wfzCanB"></canvas>
+        <div class="wf-zoom-line"></div>
+      </div>
+      <div class="seek-row">
+        <span>◀</span>
+        <input type="range" id="seekB" min="0" max="10000" value="0" oninput="onSeekSlider('B',this.value)" onmousedown="seekDrag.B=true" onmouseup="seekDrag.B=false">
+        <span>▶</span>
+      </div>
+      <div class="jump-row">
+        <button class="j-btn back" onclick="seekBy('B',-30)">«30s</button>
+        <button class="j-btn back" onclick="seekBy('B',-10)">«10s</button>
+        <button class="j-btn back" onclick="seekBy('B',-5)">«5s</button>
+        <button class="j-btn back" onclick="seekBy('B',-1)">«1s</button>
+        <button class="j-btn fwd" onclick="seekBy('B',1)">1s»</button>
+        <button class="j-btn fwd" onclick="seekBy('B',5)">5s»</button>
+        <button class="j-btn fwd" onclick="seekBy('B',10)">10s»</button>
+        <button class="j-btn fwd" onclick="seekBy('B',30)">30s»</button>
+      </div>
+      <div class="transport-row">
+        <button class="t-btn play-btn" id="playBtnB" onclick="togglePlay('B')">▶ PLAY</button>
+        <button class="t-btn stop-btn" onclick="hardStop('B')">■ STOP</button>
+        <button class="t-btn skip-btn" onclick="skipCurrentTrack()" title="Skip this track (Auto DJ will load next)">⏭ SKIP</button>
+      </div>
+      <div class="sync-row">
+        <button class="sync-btn" id="syncB" onclick="toggleSync('B')">SYNC</button>
+        <div class="loop-bar">
+          <button class="loop-nav" onclick="changeLoopSize('B',-1)">◀</button>
+          <div class="loop-size" id="loopSizeB">4</div>
+          <button class="loop-nav" onclick="changeLoopSize('B',1)">▶</button>
+          <button class="loop-btn" id="loopBtnB" onclick="toggleLoop('B')">AUTO LOOP</button>
+          <button class="loop-btn" onclick="setLoopIn('B')">IN</button>
+          <button class="loop-btn" onclick="setLoopOut('B')">OUT</button>
+        </div>
+      </div>
+      <div class="hotcue-row">
+        <button class="hc c0" id="hcB0" onclick="triggerHC('B',0)">1</button>
+        <button class="hc c1" id="hcB1" onclick="triggerHC('B',1)">2</button>
+        <button class="hc c2" id="hcB2" onclick="triggerHC('B',2)">3</button>
+        <button class="hc c3" id="hcB3" onclick="triggerHC('B',3)">4</button>
+        <button class="hc c0" id="hcB4" onclick="triggerHC('B',4)">5</button>
+        <button class="hc c1" id="hcB5" onclick="triggerHC('B',5)">6</button>
+        <button class="hc c2" id="hcB6" onclick="triggerHC('B',6)">7</button>
+        <button class="hc c3" id="hcB7" onclick="triggerHC('B',7)">8</button>
+      </div>
+      <div class="pitch-row">
+        <span>PITCH</span>
+        <input type="range" id="pitchB" min="-8" max="8" value="0" step="0.05" oninput="setPitch('B',this.value)">
+        <div class="pitch-readout" id="pitchReadB">0.00st</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL WAVEFORM STRIP -->
+  <div class="full-wf-section">
+    <div class="wf-bar-row"><span style="font-size:8px;color:#555;padding:2px 0;display:block">DECK A</span></div>
+    <div class="full-wf-row" id="fullWfA" onmousedown="seekFromFull('A',event)">
+      <canvas id="fullCanA"></canvas>
+      <div class="full-wf-line" id="fullLineA" style="left:0%;background:rgba(0,230,77,0.9)"></div>
+    </div>
+    <div class="full-wf-row" id="fullWfB" onmousedown="seekFromFull('B',event)">
+      <canvas id="fullCanB"></canvas>
+      <div class="full-wf-line" id="fullLineB" style="left:0%;background:rgba(255,102,0,0.9)"></div>
+    </div>
+    <div class="wf-bar-row"><span style="font-size:8px;color:#555;padding:2px 0;display:block">DECK B</span></div>
+  </div>
+
+  <!-- PLAYLIST -->
+  <div class="playlist-section">
+    <div class="pl-toolbar">
+      <button class="pl-tab active">Files</button>
+      <button class="pl-tab">History</button>
+      <input class="search-box" id="searchBox" placeholder="Search tracks..." oninput="renderPL()">
+      <button class="analyze-btn" onclick="analyzeBPM()">Analyze BPM</button>
+      <button class="upload-files-btn" onclick="document.getElementById('file-input').click()">+ LOAD FILES</button>
+    </div>
+    <div class="pl-header-row">
+      <span>#</span><span>SONG</span><span>ARTIST</span><span>BPM</span><span>KEY</span><span>LENGTH</span><span>ACTIONS</span>
+    </div>
+    <div class="playlist-body" id="plBody">
+      <div class="empty-pl">WELCOME TO AKHIL DJ AUTO — LOAD FILES THEN PRESS "START AUTO DJ"</div>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept="audio/*" multiple onchange="handleFiles(this.files)">
+</div>
+
+<script>
+// ─── AUDIO ENGINE ───────────────────────────────────────────────────────────
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+const master = AC.createGain(); master.connect(AC.destination);
+const anlA = AC.createAnalyser(); anlA.fftSize = 128;
+const anlB = AC.createAnalyser(); anlB.fftSize = 128;
+anlA.connect(master); anlB.connect(master);
+const tracks = [];
+const seekDrag = {A: false, B: false};
+const knobAngles = {};
+let crossfade = 50;
+
+function mkDeck(id) {
+  const anl = id === 'A' ? anlA : anlB;
+  const g = AC.createGain(); g.gain.value = 0.8; g.connect(anl);
+  const hi = AC.createBiquadFilter(); hi.type = 'highshelf'; hi.frequency.value = 8000;
+  const mid = AC.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1000;
+  const lo = AC.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 200;
+  const gn = AC.createGain(); gn.gain.value = 1;
+  hi.connect(mid); mid.connect(lo); lo.connect(gn); gn.connect(g);
+  return {
+    id, buf: null, node: null, playing: false, startTime: 0, offset: 0,
+    cuePoint: 0, hotCues: new Array(8).fill(null), loopActive: false,
+    loopBeats: 4, loopIn: 0, loopOut: 0, playbackRate: 1, reversed: false,
+    scratchMode: false, synced: false, trackIdx: -1,
+    gain: g, hi, mid, lo, gainNode: gn, detectedBPM: null
+  };
+}
+const DS = {A: mkDeck('A'), B: mkDeck('B')};
+
+// ─── AUTO DJ STATE ───────────────────────────────────────────────────────────
+let autoMode = false;
+let autoQueue = [];          // shuffled indices
+let autoQueuePos = 0;        // position in queue
+let nextTrackIdx = -1;       // index of next track to load
+let transitionActive = false;
+let transitionInterval = null;
+let activeDeck = 'A';        // which deck is the "main" one
+let playHistory = [];        // track indices already played
+
+// ─── AUTO DJ CORE ────────────────────────────────────────────────────────────
+function getCrossfadeTime() {
+  return parseInt(document.getElementById('cfTimeSec').value) || 8;
+}
+function getTransitionAt() {
+  return parseInt(document.getElementById('transitionAt').value) || 15;
+}
+
+function shuffleQueue() {
+  const indices = tracks.map((_, i) => i);
+  // Fisher-Yates shuffle
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  autoQueue = indices;
+  autoQueuePos = 0;
+}
+
+function getNextAutoIdx() {
+  if (!tracks.length) return -1;
+  // ensure we don't pick the currently playing tracks
+  const usedA = DS.A.trackIdx;
+  const usedB = DS.B.trackIdx;
+  
+  // if queue exhausted, reshuffle
+  if (autoQueuePos >= autoQueue.length) {
+    shuffleQueue();
+    // re-shuffle if first item is same as current
+    if (autoQueue[0] === usedA || autoQueue[0] === usedB) {
+      autoQueuePos = 1;
+    }
+  }
+  
+  // find next that isn't currently playing on either deck
+  while (autoQueuePos < autoQueue.length) {
+    const idx = autoQueue[autoQueuePos];
+    autoQueuePos++;
+    if (idx !== usedA && idx !== usedB) return idx;
+  }
+  
+  // fallback: just pick any track not currently playing
+  for (let i = 0; i < tracks.length; i++) {
+    if (i !== usedA && i !== usedB) return i;
+  }
+  return 0;
+}
+
+function getIdleDeck() {
+  // returns whichever deck is NOT the activeDeck
+  return activeDeck === 'A' ? 'B' : 'A';
+}
+
+function toggleAutoMode() {
+  if (!autoMode) {
+    if (!tracks.length) {
+      alert('Load some audio files first!');
+      return;
+    }
+    if (AC.state === 'suspended') AC.resume();
+    startAutoMode();
+  } else {
+    stopAutoMode();
+  }
+}
+
+function startAutoMode() {
+  autoMode = true;
+  shuffleQueue();
+  
+  // Load and play first track on Deck A
+  const firstIdx = getNextAutoIdx();
+  activeDeck = 'A';
+  nextTrackIdx = getNextAutoIdx();
+
+  loadTrack('A', firstIdx).then(() => {
+    playDeck('A');
+    // Pre-load next track on Deck B (silent, ready)
+    if (nextTrackIdx >= 0) {
+      loadTrack('B', nextTrackIdx).then(() => {
+        updateNextTrackDisplay();
+      });
+    }
+  });
+
+  // Update UI
+  document.getElementById('autoToggleBtn').textContent = '■ STOP AUTO DJ';
+  document.getElementById('autoToggleBtn').classList.remove('off');
+  document.getElementById('autoDot').classList.remove('off');
+  document.getElementById('autoModeLabel').textContent = 'AUTO DJ ON';
+  document.getElementById('globalStatus').textContent = 'AUTO MIX';
+  updateNextTrackDisplay();
+}
+
+function stopAutoMode() {
+  autoMode = false;
+  transitionActive = false;
+  if (transitionInterval) { clearInterval(transitionInterval); transitionInterval = null; }
+  document.getElementById('autoToggleBtn').textContent = '▶ START AUTO DJ';
+  document.getElementById('autoToggleBtn').classList.add('off');
+  document.getElementById('autoDot').classList.add('off');
+  document.getElementById('autoModeLabel').textContent = 'AUTO DJ OFF';
+  document.getElementById('npNextWrap').style.display = 'none';
+  document.getElementById('cfTransitionBar').style.width = '0%';
+  updateStatus();
+}
+
+function updateNextTrackDisplay() {
+  if (!autoMode || nextTrackIdx < 0 || nextTrackIdx >= tracks.length) {
+    document.getElementById('npNextWrap').style.display = 'none';
+    return;
+  }
+  document.getElementById('npNextName').textContent = tracks[nextTrackIdx].name;
+  document.getElementById('npNextWrap').style.display = 'flex';
+}
+
+function beginTransition() {
+  if (transitionActive) return;
+  transitionActive = true;
+
+  const outDeck = activeDeck;
+  const inDeck = getIdleDeck();
+  const cfDuration = getCrossfadeTime() * 1000; // ms
+  const steps = 60;
+  const stepTime = cfDuration / steps;
+
+  // Make sure in-deck is playing
+  if (!DS[inDeck].playing) {
+    DS[inDeck].offset = 0;
+    startNode(inDeck);
+    DS[inDeck].playing = true;
+    updatePlayBtn(inDeck);
+  }
+
+  // Animate crossfader from current position to inDeck side
+  const startCF = parseInt(document.getElementById('crossfader').value);
+  const endCF = outDeck === 'A' ? 100 : 0;
+  let step = 0;
+
+  // Show transition bar animation
+  document.getElementById('cfTransitionBar').style.transition = `width ${cfDuration}ms linear`;
+  document.getElementById('cfTransitionBar').style.width = '100%';
+
+  transitionInterval = setInterval(() => {
+    step++;
+    const progress = step / steps;
+    const cfVal = startCF + (endCF - startCF) * progress;
+    document.getElementById('crossfader').value = cfVal;
+    setCrossfade(cfVal);
+
+    if (step >= steps) {
+      clearInterval(transitionInterval);
+      transitionInterval = null;
+      finishTransition(outDeck, inDeck);
+    }
+  }, stepTime);
+}
+
+function finishTransition(outDeck, inDeck) {
+  // Stop the outgoing deck
+  hardStop(outDeck);
+
+  // Reset crossfader to centre so both decks are audible
+  document.getElementById('crossfader').value = 50;
+  setCrossfade(50);
+
+  // inDeck is now the active deck
+  activeDeck = inDeck;
+  transitionActive = false;
+
+  // Reset transition bar
+  setTimeout(() => {
+    document.getElementById('cfTransitionBar').style.transition = 'none';
+    document.getElementById('cfTransitionBar').style.width = '0%';
+  }, 300);
+
+  // Pick next track and pre-load on the just-freed deck
+  if (autoMode) {
+    nextTrackIdx = getNextAutoIdx();
+    if (nextTrackIdx >= 0) {
+      loadTrack(outDeck, nextTrackIdx).then(() => {
+        updateNextTrackDisplay();
+        renderPL();
+      });
+    }
+  }
+}
+
+function skipCurrentTrack() {
+  if (!autoMode) return;
+  if (transitionActive) return; // don't skip mid-transition
+  // immediately trigger transition regardless of time remaining
+  beginTransition();
+}
+
+// ─── TRACK LOADING ───────────────────────────────────────────────────────────
+async function loadTrack(deck, idx) {
+  if (idx < 0 || idx >= tracks.length) return;
+  const d = DS[deck];
+  if (d.playing) hardStop(deck);
+  const t = tracks[idx];
+  document.getElementById(`title${deck}`).textContent = '⏳ Loading...';
+  const resp = await fetch(t.url);
+  const ab = await resp.arrayBuffer();
+  const buf = await AC.decodeAudioData(ab);
+  d.buf = buf; d.trackIdx = idx; d.offset = 0; d.cuePoint = 0;
+  d.hotCues = new Array(8).fill(null);
+  tracks[idx].dur = buf.duration;
+  document.getElementById(`title${deck}`).textContent = t.name;
+  document.getElementById(`artist${deck}`).textContent = t.artist || 'Unknown Artist';
+  document.getElementById(`seek${deck}`).value = 0;
+  document.getElementById(`npTrack${deck}`).textContent = t.name;
+  updateHCBtns(deck);
+  drawOverview(deck, buf);
+  drawFull(deck, buf);
+  estimateBPM(deck, buf);
+  renderPL();
+}
+
+function fmt(s, ms = false) {
+  s = Math.max(0, s || 0);
+  const m = Math.floor(s / 60), sc = Math.floor(s % 60), ds = Math.floor((s % 1) * 10);
+  if (ms) return `${m}:${String(sc).padStart(2, '0')}.${ds}`;
+  return `${m}:${String(sc).padStart(2, '0')}`;
+}
+function nowOffset(d) { return d.playing ? (AC.currentTime - d.startTime) : d.offset; }
+
+function estimateBPM(deck, buf) {
+  setTimeout(() => {
+    const data = buf.getChannelData(0), sr = buf.sampleRate, hop = Math.floor(sr * 0.01);
+    const maxSamples = Math.min(data.length, sr * 60);
+    const energies = [];
+    for (let i = 0; i < maxSamples - hop; i += hop) {
+      let e = 0; for (let j = 0; j < hop; j++) e += data[i + j] * data[i + j]; energies.push(e / hop);
+    }
+    const thresh = energies.reduce((a, b) => a + b, 0) / energies.length * 1.3;
+    const beats = [];
+    for (let i = 1; i < energies.length - 1; i++) {
+      if (energies[i] > thresh && energies[i] > energies[i - 1] && energies[i] > energies[i + 1]) {
+        if (!beats.length || (i - beats[beats.length - 1]) * 0.01 > 0.3) beats.push(i);
+      }
+    }
+    if (beats.length > 4) {
+      const intervals = [];
+      for (let i = 1; i < Math.min(beats.length, 40); i++) intervals.push((beats[i] - beats[i - 1]) * 0.01);
+      const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+      let bpm = Math.round(60 / avg);
+      while (bpm > 170) bpm = Math.round(bpm / 2);
+      while (bpm < 60) bpm = Math.round(bpm * 2);
+      DS[deck].detectedBPM = bpm; tracks[DS[deck].trackIdx].bpm = bpm;
+      document.getElementById(`bpm${deck}`).textContent = bpm; renderPL();
+    }
+  }, 0);
+}
+
+function colorForAmp(v, deck) {
+  const c = deck === 'A'
+    ? ['#004d00', '#009900', '#00cc00', '#00ff44', '#66ff88']
+    : ['#4d2200', '#994400', '#cc6600', '#ff8800', '#ffaa44'];
+  return c[Math.min(Math.floor(v * (c.length - 1)), c.length - 1)];
+}
+
+function drawOverview(deck, buf) {
+  setTimeout(() => {
+    const can = document.getElementById(`wfoCan${deck}`);
+    const w = can.parentElement.clientWidth || 400; can.width = w; can.height = 28;
+    const c = can.getContext('2d'); c.fillStyle = '#0d0d0d'; c.fillRect(0, 0, w, 28);
+    const data = buf.getChannelData(0), step = Math.ceil(data.length / w);
+    for (let i = 0; i < w; i++) {
+      let max = 0;
+      for (let j = 0; j < step; j++) { const v = Math.abs(data[i * step + j] || 0); if (v > max) max = v; }
+      const bh = max * 26; c.strokeStyle = colorForAmp(max, deck); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(i, (28 - bh) / 2); c.lineTo(i, (28 + bh) / 2); c.stroke();
+    }
+  }, 0);
+}
+
+function drawFull(deck, buf) {
+  setTimeout(() => {
+    const can = document.getElementById(`fullCan${deck}`);
+    const w = can.parentElement.clientWidth || 600; can.width = w; can.height = 48;
+    const c = can.getContext('2d'); c.fillStyle = '#0a0a0a'; c.fillRect(0, 0, w, 48);
+    const data = buf.getChannelData(0), step = Math.ceil(data.length / w);
+    for (let i = 0; i < w; i++) {
+      let max = 0;
+      for (let j = 0; j < step; j++) { const v = Math.abs(data[i * step + j] || 0); if (v > max) max = v; }
+      const bh = max * 44; c.strokeStyle = colorForAmp(max, deck); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(i, (48 - bh) / 2); c.lineTo(i, (48 + bh) / 2); c.stroke();
+    }
+  }, 0);
+}
+
+function drawZoom(deck) {
+  const d = DS[deck]; if (!d.buf) return;
+  const can = document.getElementById(`wfzCan${deck}`);
+  const w = can.parentElement.clientWidth || 200; can.width = w; can.height = 44;
+  const c = can.getContext('2d'); c.fillStyle = '#0d0d0d'; c.fillRect(0, 0, w, 44);
+  const pos = nowOffset(d), windowSec = 4, startSec = pos - windowSec / 2;
+  const sr = d.buf.sampleRate, data = d.buf.getChannelData(0);
+  const startSample = Math.max(0, Math.floor(startSec * sr)), totalSamples = Math.floor(windowSec * sr), step = Math.ceil(totalSamples / w);
+  for (let i = 0; i < w; i++) {
+    const si = startSample + i * step; let max = 0;
+    for (let j = 0; j < step; j++) { const v = Math.abs(data[si + j] || 0); if (v > max) max = v; }
+    const bh = max * 42; c.strokeStyle = colorForAmp(max, deck); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(i, (44 - bh) / 2); c.lineTo(i, (44 + bh) / 2); c.stroke();
+  }
+  if (d.detectedBPM) {
+    const beatSec = 60 / d.detectedBPM; c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1;
+    for (let bs = 0; bs < d.buf.duration; bs += beatSec) {
+      if (bs < startSec || bs > startSec + windowSec) continue;
+      const x = ((bs - startSec) / windowSec) * w;
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 44); c.stroke();
+    }
+  }
+}
+
+// ─── PLAYBACK ────────────────────────────────────────────────────────────────
+function killNode(d) {
+  if (d.node) {
+    d.node.onended = null;
+    try { d.node.stop(0); } catch (e) {}
+    try { d.node.disconnect(); } catch (e) {}
+    d.node = null;
+  }
+}
+
+function startNode(deck) {
+  const d = DS[deck]; if (!d.buf) return;
+  if (AC.state === 'suspended') AC.resume();
+  killNode(d);
+  const node = AC.createBufferSource();
+  node.buffer = d.buf; node.playbackRate.value = d.reversed ? -d.playbackRate : d.playbackRate;
+  node.loop = d.loopActive && d.loopOut > d.loopIn;
+  if (node.loop) { node.loopStart = d.loopIn; node.loopEnd = d.loopOut; }
+  node.connect(d.hi);
+  const startOffset = Math.max(0, Math.min(d.offset, d.buf.duration - 0.001));
+  node.start(0, startOffset);
+  node.onended = () => {
+    if (d.playing && !d.loopActive) {
+      d.playing = false; d.offset = 0; d.node = null;
+      updatePlayBtn(deck);
+      // In auto mode, if the active deck ended naturally, trigger transition
+      if (autoMode && deck === activeDeck && !transitionActive) {
+        beginTransition();
+      }
+    }
+  };
+  d.node = node; d.startTime = AC.currentTime - d.offset; d.playing = true;
+}
+
+function playDeck(deck) {
+  const d = DS[deck]; if (!d.buf || d.playing) return;
+  startNode(deck); updatePlayBtn(deck); updateStatus();
+}
+
+function hardStop(deck) {
+  const d = DS[deck]; killNode(d); d.playing = false; d.offset = d.cuePoint;
+  document.getElementById(`seek${deck}`).value = d.buf ? Math.round((d.offset / d.buf.duration) * 10000) : 0;
+  updatePlayBtn(deck); updateStatus();
+}
+
+function togglePlay(deck) {
+  const d = DS[deck];
+  if (d.playing) { d.offset = AC.currentTime - d.startTime; killNode(d); d.playing = false; updatePlayBtn(deck); }
+  else playDeck(deck);
+}
+
+function setCuePoint(deck) { DS[deck].cuePoint = nowOffset(DS[deck]); }
+
+function seekBy(deck, secs) {
+  const d = DS[deck]; if (!d.buf) return;
+  const cur = nowOffset(d); d.offset = Math.max(0, Math.min(d.buf.duration - 0.01, cur + secs));
+  if (d.playing) { killNode(d); d.playing = false; startNode(deck); }
+  document.getElementById(`seek${deck}`).value = Math.round((d.offset / d.buf.duration) * 10000);
+}
+
+function onSeekSlider(deck, val) {
+  const d = DS[deck]; if (!d.buf) return;
+  d.offset = (val / 10000) * d.buf.duration;
+  if (d.playing) { killNode(d); d.playing = false; startNode(deck); }
+}
+
+function seekFromOverview(deck, e) { const el = document.getElementById(`wfo${deck}`); seekToRatio(deck, e.offsetX / el.clientWidth); }
+function seekFromFull(deck, e) { const el = document.getElementById(`fullWf${deck}`); seekToRatio(deck, e.offsetX / el.clientWidth); }
+function seekFromZoom(deck, e) {
+  const d = DS[deck]; if (!d.buf) return;
+  const el = document.getElementById(`wfz${deck}`);
+  const pos = nowOffset(d), windowSec = 4, newPos = (pos - windowSec / 2) + (e.offsetX / el.clientWidth) * windowSec;
+  d.offset = Math.max(0, Math.min(d.buf.duration - 0.01, newPos));
+  if (d.playing) { killNode(d); d.playing = false; startNode(deck); }
+  document.getElementById(`seek${deck}`).value = Math.round((d.offset / d.buf.duration) * 10000);
+}
+function seekToRatio(deck, r) {
+  const d = DS[deck]; if (!d.buf) return;
+  d.offset = r * d.buf.duration;
+  if (d.playing) { killNode(d); d.playing = false; startNode(deck); }
+  document.getElementById(`seek${deck}`).value = Math.round(r * 10000);
+}
+
+// ─── LOOPS & HOTCUES ─────────────────────────────────────────────────────────
+const loopSizes = [1/8, 1/4, 1/2, 1, 2, 4, 8, 16, 32];
+const loopSizeLabels = ['1/8', '1/4', '1/2', '1', '2', '4', '8', '16', '32'];
+const loopIdx = {A: 5, B: 5};
+
+function changeLoopSize(deck, dir) {
+  loopIdx[deck] = Math.max(0, Math.min(loopSizes.length - 1, loopIdx[deck] + dir));
+  document.getElementById(`loopSize${deck}`).textContent = loopSizeLabels[loopIdx[deck]];
+}
+
+function toggleLoop(deck) {
+  const d = DS[deck]; if (!d.buf) return;
+  d.loopActive = !d.loopActive;
+  if (d.loopActive) { const pos = nowOffset(d); const bpm = d.detectedBPM || 128; const beatSec = 60 / bpm; d.loopIn = pos; d.loopOut = pos + loopSizes[loopIdx[deck]] * beatSec * 4; }
+  if (d.node) { d.node.loop = d.loopActive; if (d.loopActive) { d.node.loopStart = d.loopIn; d.node.loopEnd = d.loopOut; } }
+  document.getElementById(`loopBtn${deck}`).classList.toggle('active', d.loopActive);
+}
+
+function setLoopIn(deck) { const d = DS[deck]; d.loopIn = nowOffset(d); if (d.node && d.loopActive) d.node.loopStart = d.loopIn; }
+function setLoopOut(deck) { const d = DS[deck]; d.loopOut = nowOffset(d); d.loopActive = true; if (d.node) { d.node.loop = true; d.node.loopStart = d.loopIn; d.node.loopEnd = d.loopOut; } document.getElementById(`loopBtn${deck}`).classList.add('active'); }
+
+function triggerHC(deck, i) {
+  const d = DS[deck]; if (!d.buf) return;
+  if (d.hotCues[i] === null) { d.hotCues[i] = nowOffset(d); document.getElementById(`hc${deck}${i}`).classList.add('set'); }
+  else { d.offset = d.hotCues[i]; if (d.playing) { killNode(d); d.playing = false; startNode(deck); } }
+}
+function updateHCBtns(deck) { DS[deck].hotCues.forEach((v, i) => document.getElementById(`hc${deck}${i}`).classList.toggle('set', v !== null)); }
+
+// ─── PITCH & FX ──────────────────────────────────────────────────────────────
+function setPitch(deck, val) {
+  const rate = Math.pow(2, val / 12); DS[deck].playbackRate = rate;
+  if (DS[deck].node) DS[deck].node.playbackRate.value = rate;
+  document.getElementById(`pitchRead${deck}`).textContent = (val >= 0 ? '+' : '') + parseFloat(val).toFixed(2) + 'st';
+}
+
+function toggleSync(deck) { DS[deck].synced = !DS[deck].synced; document.getElementById(`sync${deck}`).classList.toggle('active', DS[deck].synced); if (DS[deck].synced) masterSync(); }
+
+function masterSync() {
+  const bA = DS.A.detectedBPM, bB = DS.B.detectedBPM; if (!bA || !bB) return;
+  const ratio = bA / bB; DS.B.playbackRate = ratio; if (DS.B.node) DS.B.node.playbackRate.value = ratio;
+  document.getElementById('pitchB').value = Math.log2(ratio) * 12;
+  document.getElementById('pitchReadB').textContent = (ratio >= 1 ? '+' : '') + ((ratio - 1) * 100).toFixed(2) + '%';
+}
+
+// ─── MIXER ───────────────────────────────────────────────────────────────────
+function setVol(deck, v) {
+  // Equal-power crossfade: both decks fully audible at centre (cf=0.5)
+  const cf = crossfade / 100;
+  const cfGain = deck === 'A'
+    ? Math.cos(cf * Math.PI / 2)        // A: 1 → 0 as cf goes 0 → 1
+    : Math.cos((1 - cf) * Math.PI / 2); // B: 0 → 1 as cf goes 0 → 1
+  DS[deck].gain.gain.setTargetAtTime((v / 100) * cfGain, AC.currentTime, 0.01);
+}
+function setCrossfade(v) {
+  crossfade = v;
+  setVol('A', document.getElementById('volA').value);
+  setVol('B', document.getElementById('volB').value);
+  document.getElementById('cfProgressBar').style.width = v + '%';
+}
+
+function startKnob(el, e) {
+  const id = el.dataset.deck + el.dataset.eq; if (!knobAngles[id]) knobAngles[id] = 0;
+  const startY = e.clientY, startA = knobAngles[id], deck = el.dataset.deck, eq = el.dataset.eq;
+  function mv(ev) {
+    const angle = Math.max(-135, Math.min(135, startA + (startY - ev.clientY))); knobAngles[id] = angle;
+    const dot = el.querySelector('.eq-dot'); if (dot) dot.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+    const val = (angle / 135) * 12, d = DS[deck];
+    if (eq === 'hi') d.hi.gain.value = val; else if (eq === 'mid') d.mid.gain.value = val;
+    else if (eq === 'lo') d.lo.gain.value = val; else if (eq === 'gain') d.gainNode.gain.value = Math.max(0, 1 + val / 12);
+  }
+  function up() { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); }
+  document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+}
+
+// ─── FILES & PLAYLIST ────────────────────────────────────────────────────────
+function handleFiles(files) {
+  Array.from(files).forEach(f => {
+    tracks.push({name: f.name.replace(/\.[^.]+$/, ''), artist: '', url: URL.createObjectURL(f), dur: 0, bpm: null});
+  });
+  renderPL();
+  document.getElementById('globalStatus').textContent = `${tracks.length} TRACKS LOADED`;
+}
+
+function analyzeBPM() {
+  tracks.forEach((t, i) => {
+    if (!t.bpm && t.url) {
+      fetch(t.url).then(r => r.arrayBuffer()).then(ab => AC.decodeAudioData(ab)).then(buf => estimateBPM('A', buf)).catch(() => {});
+    }
+  });
+}
+
+function renderPL() {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const body = document.getElementById('plBody');
+  if (!tracks.length) { body.innerHTML = '<div class="empty-pl">WELCOME TO AKHIL DJ AUTO — LOAD FILES THEN PRESS "START AUTO DJ"</div>'; return; }
+  const rows = tracks.map((t, i) => {
+    if (q && !t.name.toLowerCase().includes(q) && !t.artist.toLowerCase().includes(q)) return '';
+    const isActiveA = DS.A.trackIdx === i;
+    const isActiveB = DS.B.trackIdx === i;
+    const isNext = nextTrackIdx === i && autoMode;
+    const cl = isActiveA ? 'active-a' : isActiveB ? 'active-b' : isNext ? 'queued-next' : '';
+    const nextTag = isNext ? '<span style="font-size:9px;color:var(--auto);letter-spacing:1px;">NEXT▶</span>' : '';
+    return `<div class="pl-row ${cl}">
+      <span class="col" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">${i + 1}</span>
+      <span class="col song">${t.name} ${nextTag}</span>
+      <span class="col artist">${t.artist || '—'}</span>
+      <span class="col bpm">${t.bpm || '—'}</span>
+      <span class="col key">—</span>
+      <span class="col dur">${t.dur ? fmt(t.dur) : '--:--'}</span>
+      <span class="col acts">
+        <button class="act-btn to-a" onclick="loadTrack('A',${i})">A</button>
+        <button class="act-btn to-b" onclick="loadTrack('B',${i})">B</button>
+        ${autoMode ? `<button class="act-btn to-next" onclick="setNextTrack(${i})" title="Queue as next track">NEXT</button>` : ''}
+      </span>
+    </div>`;
+  }).join('');
+  body.innerHTML = rows || '<div class="empty-pl">NO RESULTS</div>';
+}
+
+function setNextTrack(idx) {
+  // Allow user to manually pick the next track
+  nextTrackIdx = idx;
+  const idleDeck = getIdleDeck();
+  loadTrack(idleDeck, idx).then(() => {
+    updateNextTrackDisplay();
+    renderPL();
+  });
+}
+
+// ─── UI UPDATES ──────────────────────────────────────────────────────────────
+function updatePlayBtn(deck) { document.getElementById(`playBtn${deck}`).textContent = DS[deck].playing ? '⏸ PAUSE' : '▶ PLAY'; }
+function updateStatus() { document.getElementById('globalStatus').textContent = autoMode ? 'AUTO MIX' : (DS.A.playing || DS.B.playing) ? 'LIVE' : 'READY'; }
+
+// ─── VU METER ────────────────────────────────────────────────────────────────
+function buildVU() {
+  const vu = document.getElementById('vuMeter');
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement('div'); b.className = 'vu-bar'; b.style.height = '4px';
+    b.style.background = i < 10 ? '#00e64d' : i < 13 ? '#ffcc00' : '#ff3333';
+    vu.appendChild(b);
+  }
+}
+buildVU();
+
+function tickClock() {
+  const n = new Date();
+  document.getElementById('clockDisplay').textContent = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+}
+tickClock(); setInterval(tickClock, 1000);
+
+// ─── CROSSFADE TIME SLIDERS ──────────────────────────────────────────────────
+document.getElementById('cfTimeSec').addEventListener('input', function() {
+  document.getElementById('cfTimeLabel').textContent = this.value + 's';
+});
+document.getElementById('transitionAt').addEventListener('input', function() {
+  document.getElementById('transitionAtLabel').textContent = this.value + 's';
+});
+
+// ─── MAIN ANIMATION LOOP ─────────────────────────────────────────────────────
+const dA = new Uint8Array(anlA.frequencyBinCount);
+const dB = new Uint8Array(anlB.frequencyBinCount);
+
+function animate() {
+  requestAnimationFrame(animate);
+  anlA.getByteFrequencyData(dA); anlB.getByteFrequencyData(dB);
+  const vuBars = document.querySelectorAll('.vu-bar');
+  const avg = Math.max(dA.reduce((a, b) => a + b, 0) / dA.length, dB.reduce((a, b) => a + b, 0) / dB.length) / 255;
+  vuBars.forEach((b, i) => { b.style.height = (i / vuBars.length < avg ? (4 + i * 1.2) : 2) + 'px'; });
+
+  ['A', 'B'].forEach(deck => {
+    const d = DS[deck]; if (!d.buf) return;
+    const pos = d.playing ? Math.min(AC.currentTime - d.startTime, d.buf.duration) : d.offset;
+    const progress = pos / d.buf.duration;
+    const remaining = d.buf.duration - pos;
+
+    document.getElementById(`time${deck}`).textContent = fmt(pos, true);
+    document.getElementById(`timeRem${deck}`).textContent = '-' + fmt(remaining);
+    document.getElementById(`wfph${deck}`).style.left = (progress * 100) + '%';
+    document.getElementById(`fullLine${deck}`).style.left = (progress * 100) + '%';
+    if (!seekDrag[deck]) document.getElementById(`seek${deck}`).value = Math.round(progress * 10000);
+    drawZoom(deck);
+
+    // AUTO DJ: trigger transition when approaching end of active deck
+    if (autoMode && deck === activeDeck && d.playing && !transitionActive) {
+      const transAt = getTransitionAt();
+      if (remaining <= transAt && remaining > 0) {
+        beginTransition();
+      }
+    }
+  });
+}
+animate();
+setCrossfade(50);
+</script>
+</body>
+</html>
